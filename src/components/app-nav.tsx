@@ -2,12 +2,13 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { CalendarDays, Settings, Sun } from "lucide-react"
+import { CalendarDays, Scale, Settings, Sun } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const LINKS = [
   { href: "/", label: "Today", icon: Sun },
   { href: "/history", label: "History", icon: CalendarDays },
+  { href: "/weight", label: "Weight", icon: Scale },
   { href: "/settings", label: "Settings", icon: Settings },
 ]
 
