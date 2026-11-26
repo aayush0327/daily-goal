@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 
-// Refreshes the Supabase auth session on every request
+// Refreshes the Supabase auth session and keeps signed-out users on /login
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request })
 
@@ -26,7 +26,16 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  await supabase.auth.getClaims()
+  const { data } = await supabase.auth.getClaims()
+  const signedIn = Boolean(data?.claims)
+  const onLogin = request.nextUrl.pathname.startsWith("/login")
+
+  if (!signedIn && !onLogin) {
+    return NextResponse.redirect(new URL("/login", request.url))
+  }
+  if (signedIn && onLogin) {
+    return NextResponse.redirect(new URL("/", request.url))
+  }
 
   return response
 }
