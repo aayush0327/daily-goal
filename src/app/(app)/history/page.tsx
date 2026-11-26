@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import { connection } from "next/server"
 import { CalendarCheck, Flame, Percent, Trophy } from "lucide-react"
 import { WeekCard, type WeekDay } from "@/components/day/week-card"
 import { HistoryCalendar } from "@/components/history/history-calendar"
@@ -24,6 +25,8 @@ function shiftMonth(month: string, delta: number): string {
 
 async function HistoryContent({ searchParams }: Pick<PageProps<"/history">, "searchParams">) {
   const { month: param } = await searchParams
+  // Today's date depends on the clock, so render per request
+  await connection()
   const today = todayIST()
   const currentMonth = today.slice(0, 7)
   const month =

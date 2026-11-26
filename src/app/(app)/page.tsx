@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import { connection } from "next/server"
 import { AmountTaskCard } from "@/components/day/amount-task-card"
 import { CheatMealCard } from "@/components/day/cheat-meal-card"
 import { CheckTaskCard } from "@/components/day/check-task-card"
@@ -45,6 +46,8 @@ function logLabel(e: Entry): string {
 
 async function DayContent({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const { date: param } = await searchParams
+  // Today's date depends on the clock, so render per request
+  await connection()
   const today = todayIST()
   const raw = typeof param === "string" ? param : undefined
   const date = isValidDate(raw) && raw <= today ? raw : today
