@@ -15,14 +15,22 @@ const chartConfig = {
   percent: { label: "Completion %", color: "var(--primary)" },
 } satisfies ChartConfig
 
-export function WeekCard({ days, selected }: { days: WeekDay[]; selected: string }) {
+export function WeekCard({
+  days,
+  selected,
+  title = "This week",
+}: {
+  days: WeekDay[]
+  selected?: string
+  title?: string
+}) {
   const past = days.filter((d) => !d.future)
   const avg = past.length ? Math.round(past.reduce((s, d) => s + d.percent, 0) / past.length) : 0
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>This week</CardTitle>
+        <CardTitle>{title}</CardTitle>
         <CardDescription>
           <span className="text-2xl font-bold text-primary tabular-nums">{avg}%</span> average
         </CardDescription>

@@ -15,16 +15,25 @@ export async function getSettings(): Promise<Goals> {
   return DEFAULT_GOALS
 }
 
+// Supabase caps each response at 1000 rows, so long ranges are fetched in pages
+const PAGE_SIZE = 1000
+
 export async function getEntriesRange(start: string, end: string): Promise<Entry[]> {
   const { supabase } = await requireUser()
-  const { data, error } = await supabase
-    .from("entries")
-    .select("id, date, type, amount, created_at")
-    .gte("date", start)
-    .lte("date", end)
-    .order("created_at", { ascending: true })
-  if (error) throw new Error(error.message)
-  return data
+  const all: Entry[] = []
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("entries")
+      .select("id, date, type, amount, created_at")
+      .gte("date", start)
+      .lte("date", end)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, from + PAGE_SIZE - 1)
+    if (error) throw new Error(error.message)
+    all.push(...data)
+    if (data.length < PAGE_SIZE) return all
+  }
 }
 
 // Goals saved per day; days without a row fall back to current settings
