@@ -7,11 +7,22 @@ import { cn } from "@/lib/utils"
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"]
 
-function cellColor(percent: number | undefined) {
-  if (percent === undefined || percent === 0) return "bg-muted/40 text-muted-foreground"
-  if (percent >= 100) return "bg-success text-background font-semibold"
-  if (percent >= 50) return "bg-primary/60 text-foreground"
-  return "bg-primary/25 text-foreground"
+// One colour per 10% step (1–9, 10–19 … 90–99), shading from red to green.
+// 0% stays empty and 100% gets the brand success green.
+const STEP_COLORS = Array.from({ length: 10 }, (_, i) => {
+  const t = i / 9
+  return `oklch(${(0.62 + t * 0.1).toFixed(3)} 0.17 ${(25 + t * 110).toFixed(1)})`
+})
+
+const DARK_TEXT = "oklch(0.16 0.025 275)"
+
+function cellStyle(percent: number | undefined): { className: string; style?: React.CSSProperties } {
+  if (!percent) return { className: "bg-muted/40 text-muted-foreground" }
+  if (percent >= 100) return { className: "bg-success text-background font-bold" }
+  return {
+    className: "font-medium",
+    style: { backgroundColor: STEP_COLORS[Math.floor(percent / 10)], color: DARK_TEXT },
+  }
 }
 
 export function HistoryCalendar({
@@ -73,14 +84,16 @@ export function HistoryCalendar({
               )
             }
             const percent = percentByDate[d]
+            const { className, style } = cellStyle(percent)
             return (
               <Link
                 key={d}
                 href={d === today ? "/" : `/?date=${d}`}
                 title={`${d}: ${percent ?? 0}%`}
+                style={style}
                 className={cn(
                   "flex aspect-square items-center justify-center rounded-lg transition-transform hover:scale-105",
-                  cellColor(percent),
+                  className,
                   d === today && "ring-2 ring-primary ring-offset-2 ring-offset-card"
                 )}
               >
@@ -89,22 +102,29 @@ export function HistoryCalendar({
             )
           })}
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-          <Legend className="bg-muted/40" label="0%" />
-          <Legend className="bg-primary/25" label="1–49%" />
-          <Legend className="bg-primary/60" label="50–99%" />
-          <Legend className="bg-success" label="100%" />
-        </div>
+        <Legend />
       </CardContent>
     </Card>
   )
 }
 
-function Legend({ className, label }: { className: string; label: string }) {
+function Legend() {
+  const steps = STEP_COLORS.map((color, i) => ({
+    color,
+    label: i === 0 ? "1–9%" : `${i * 10}–${i * 10 + 9}%`,
+  }))
+
   return (
-    <span className="flex items-center gap-1.5">
-      <span className={cn("size-3 rounded", className)} />
-      {label}
-    </span>
+    <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+      <span>0%</span>
+      <div className="flex flex-1 gap-0.5">
+        <span className="h-3 flex-1 rounded-l bg-muted/40" title="0%" />
+        {steps.map((s) => (
+          <span key={s.label} className="h-3 flex-1" style={{ backgroundColor: s.color }} title={s.label} />
+        ))}
+        <span className="h-3 flex-1 rounded-r bg-success" title="100%" />
+      </div>
+      <span>100%</span>
+    </div>
   )
 }
