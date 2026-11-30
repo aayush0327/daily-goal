@@ -1,7 +1,6 @@
 import Link from "next/link"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { addDays, dayOfWeek, formatMonth } from "@/lib/tracker/dates"
 import { cn } from "@/lib/utils"
 
@@ -43,12 +42,15 @@ export function HistoryCalendar({
   const days: string[] = []
   for (let d = first; d.startsWith(month); d = addDays(d, 1)) days.push(d)
 
-  const navButton = cn(buttonVariants({ variant: "outline" }), "size-10")
+  const navButton = cn(buttonVariants({ variant: "outline" }), "size-10 rounded-xl")
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle>{formatMonth(month)}</CardTitle>
+    <section className="surface flex flex-col gap-5 p-5 sm:p-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-xs font-semibold tracking-widest text-faint uppercase">Activity calendar</p>
+          <p className="mt-1 text-xl font-bold tracking-tight">{formatMonth(month)}</p>
+        </div>
         <div className="flex gap-2">
           <Link href={`/history?month=${prevMonth}`} className={navButton} aria-label="Previous month">
             <ChevronLeft />
@@ -63,11 +65,11 @@ export function HistoryCalendar({
             </span>
           )}
         </div>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-7 gap-1.5 text-center text-xs sm:gap-2 sm:text-sm">
+      </div>
+      <div>
+        <div className="grid grid-cols-7 gap-1.5 text-center text-xs sm:gap-2.5 sm:text-sm">
           {WEEKDAYS.map((w, i) => (
-            <div key={i} className="pb-1 font-medium text-muted-foreground">
+            <div key={i} className="pb-1 text-[11px] font-semibold tracking-wider text-faint">
               {w}
             </div>
           ))}
@@ -78,7 +80,7 @@ export function HistoryCalendar({
             const day = Number(d.slice(8))
             if (d > today) {
               return (
-                <div key={d} className="flex aspect-square items-center justify-center rounded-lg text-muted-foreground/40">
+                <div key={d} className="flex aspect-square items-center justify-center rounded-xl border border-dashed border-border/60 text-faint/50">
                   {day}
                 </div>
               )
@@ -89,22 +91,26 @@ export function HistoryCalendar({
               <Link
                 key={d}
                 href={d === today ? "/" : `/?date=${d}`}
-                title={`${d}: ${percent ?? 0}%`}
+                aria-label={`${d}: ${percent ?? 0}% complete`}
                 style={style}
                 className={cn(
-                  "flex aspect-square items-center justify-center rounded-lg transition-transform hover:scale-105",
+                  "group relative flex aspect-square items-center justify-center rounded-xl transition-transform duration-150 hover:z-10 hover:scale-110",
                   className,
                   d === today && "ring-2 ring-primary ring-offset-2 ring-offset-card"
                 )}
               >
                 {day}
+                {/* Hover tooltip */}
+                <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-lg border border-border bg-elevated px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-foreground opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  {percent ?? 0}%{d === today ? " · today" : ""}
+                </span>
               </Link>
             )
           })}
         </div>
         <Legend />
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }
 
@@ -117,12 +123,12 @@ function Legend() {
   return (
     <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
       <span>0%</span>
-      <div className="flex flex-1 gap-0.5">
-        <span className="h-3 flex-1 rounded-l bg-muted/40" title="0%" />
+      <div className="flex flex-1 gap-1">
+        <span className="h-2.5 flex-1 rounded-full bg-muted/40" title="0%" />
         {steps.map((s) => (
-          <span key={s.label} className="h-3 flex-1" style={{ backgroundColor: s.color }} title={s.label} />
+          <span key={s.label} className="h-2.5 flex-1 rounded-full" style={{ backgroundColor: s.color }} title={s.label} />
         ))}
-        <span className="h-3 flex-1 rounded-r bg-success" title="100%" />
+        <span className="h-2.5 flex-1 rounded-full bg-success" title="100%" />
       </div>
       <span>100%</span>
     </div>

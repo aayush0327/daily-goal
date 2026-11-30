@@ -9,15 +9,26 @@ import { EntryLog, type LogItem } from "@/components/day/entry-log"
 import { formatAmount } from "@/components/day/task-meta"
 import { TodayCard } from "@/components/day/today-card"
 import { WeekCard, type WeekDay } from "@/components/day/week-card"
+import { PageSkeleton } from "@/components/page-skeleton"
 import { getEntriesRange, getGoalsRange } from "@/lib/data/tracker"
-import { addDays, formatShortDay, isValidDate, todayIST } from "@/lib/tracker/dates"
+import {
+  addDays,
+  dayOfWeek,
+  formatLong,
+  formatShortDay,
+  greetingIST,
+  isValidDate,
+  todayIST,
+} from "@/lib/tracker/dates"
 import { summarizeDay } from "@/lib/tracker/progress"
+import { QUOTES } from "@/lib/tracker/quotes"
+import { TASK_LABELS } from "@/lib/tracker/schedule"
 import type { Entry } from "@/lib/tracker/types"
 import { cheatMealsInWeek, weekRange } from "@/lib/tracker/week"
 
 export default function DayPage({ searchParams }: PageProps<"/">) {
   return (
-    <Suspense fallback={<DaySkeleton />}>
+    <Suspense fallback={<PageSkeleton />}>
       <DayContent searchParams={searchParams} />
     </Suspense>
   )
@@ -29,19 +40,25 @@ const timeFormatter = new Intl.DateTimeFormat("en-IN", {
   minute: "2-digit",
 })
 
-function logLabel(e: Entry): string {
+function logItem(e: Entry): LogItem {
+  const base = { id: e.id, type: e.type, time: timeFormatter.format(new Date(e.created_at)) }
   switch (e.type) {
     case "water":
-      return `+${formatAmount(e.amount)} ml water`
+      return { ...base, name: "Water", amount: `+${formatAmount(e.amount)} ml` }
     case "protein":
-      return `+${formatAmount(e.amount)} g protein`
+      return { ...base, name: "Protein", amount: `+${formatAmount(e.amount)} g` }
     case "gym":
-      return "Gym done"
     case "walk":
-      return "5 km walk done"
+      return { ...base, name: `${TASK_LABELS[e.type]} completed`, amount: null }
     case "cheat_meal":
-      return "Cheat meal 🍕"
+      return { ...base, name: "Cheat meal", amount: null }
   }
+}
+
+// Same quote all day, a new one each day
+function quoteFor(date: string) {
+  const day = Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000)
+  return QUOTES[day % QUOTES.length]
 }
 
 async function DayContent({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
@@ -51,6 +68,7 @@ async function DayContent({ searchParams }: Pick<PageProps<"/">, "searchParams">
   const today = todayIST()
   const raw = typeof param === "string" ? param : undefined
   const date = isValidDate(raw) && raw <= today ? raw : today
+  const isToday = date === today
 
   const week = weekRange(date)
   const [entries, goals] = await Promise.all([
@@ -71,25 +89,44 @@ async function DayContent({ searchParams }: Pick<PageProps<"/">, "searchParams">
     }
   })
 
-  const log: LogItem[] = entries
-    .filter((e) => e.date === date)
-    .map((e) => ({ id: e.id, label: logLabel(e), time: timeFormatter.format(new Date(e.created_at)) }))
+  const log = entries.filter((e) => e.date === date).map(logItem)
+  const isSunday = dayOfWeek(date) === 0
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
       <CompletionToasts summary={summary} />
-      <DateSwitcher date={date} today={today} />
 
-      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-        <TodayCard summary={summary} />
-        <WeekCard days={weekDays} selected={date} />
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-muted-foreground">
+            {isToday ? greetingIST() : "Looking back at"}
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            {isToday ? "Today" : formatLong(date)}
+            <span className="ml-3 align-middle text-base font-medium text-faint">
+              {isToday ? formatLong(date) : date.slice(0, 4)}
+            </span>
+          </h1>
+          <p className="mt-1 max-w-xl truncate text-sm text-muted-foreground italic">“{quoteFor(date)}”</p>
+        </div>
+        <DateSwitcher date={date} today={today} />
+      </header>
+
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <TodayCard summary={summary} isToday={isToday} />
+        </div>
+        <div className="lg:col-span-5">
+          <WeekCard days={weekDays} selected={date} />
+        </div>
       </div>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold text-muted-foreground">
-          {summary.tasks.length === 2 ? "Sunday: water & protein only" : "Today's tasks"}
-        </h2>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-lg font-semibold tracking-tight">Daily habits</h2>
+          <p className="text-xs text-faint">{isSunday ? "Sunday: water & protein only" : "4 habits"}</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
           {summary.tasks.map((task) =>
             task.type === "water" || task.type === "protein" ? (
               <AmountTaskCard key={task.type} task={task} date={date} />
@@ -100,27 +137,14 @@ async function DayContent({ searchParams }: Pick<PageProps<"/">, "searchParams">
         </div>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <CheatMealCard date={date} usedThisWeek={cheatMealsInWeek(date, entries)} />
-        <EntryLog items={log} />
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <CheatMealCard date={date} usedThisWeek={cheatMealsInWeek(date, entries)} />
+        </div>
+        <div className="lg:col-span-7">
+          <EntryLog items={log} />
+        </div>
       </div>
-    </div>
-  )
-}
-
-function DaySkeleton() {
-  return (
-    <div className="flex animate-pulse flex-col gap-4">
-      <div className="h-11 rounded-lg bg-card" />
-      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-        <div className="h-56 rounded-xl bg-card" />
-        <div className="h-56 rounded-xl bg-card" />
-      </div>
-      <div className="grid gap-3 md:grid-cols-2">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-32 rounded-xl bg-card" />
-        ))}
-      </div>
-    </div>
+    </>
   )
 }

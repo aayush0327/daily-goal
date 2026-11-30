@@ -3,11 +3,11 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react"
-import { buttonVariants } from "@/components/ui/button"
-import { addDays, formatLong } from "@/lib/tracker/dates"
+import { addDays } from "@/lib/tracker/dates"
 import { cn } from "@/lib/utils"
 
-const iconButton = cn(buttonVariants({ variant: "outline" }), "size-11 shrink-0")
+const control =
+  "flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface/80 text-muted-foreground transition-colors hover:text-foreground"
 
 export function DateSwitcher({ date, today }: { date: string; today: string }) {
   const router = useRouter()
@@ -16,15 +16,14 @@ export function DateSwitcher({ date, today }: { date: string; today: string }) {
 
   return (
     <div className="flex items-center gap-2">
-      <Link href={href(addDays(date, -1))} className={iconButton} aria-label="Previous day">
-        <ChevronLeft />
+      <Link href={href(addDays(date, -1))} className={control} aria-label="Previous day">
+        <ChevronLeft className="size-5" />
       </Link>
 
-      {/* The native date input sits invisibly over the label, so tapping it opens the phone's date picker */}
-      <label className="relative flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-card ring-1 ring-border">
-        <CalendarDays className="size-4 text-muted-foreground" />
-        <span className="font-semibold">{isToday ? "Today" : formatLong(date)}</span>
-        {isToday && <span className="text-sm text-muted-foreground">{formatLong(date)}</span>}
+      {/* The native date input sits invisibly over the button, so tapping it opens the phone's date picker */}
+      <label className={cn(control, "relative w-auto cursor-pointer gap-2 px-3.5 text-sm font-medium")}>
+        <CalendarDays className="size-4" />
+        <span className="hidden sm:inline">Pick date</span>
         <input
           type="date"
           value={date}
@@ -36,17 +35,20 @@ export function DateSwitcher({ date, today }: { date: string; today: string }) {
       </label>
 
       {isToday ? (
-        <span className={cn(iconButton, "pointer-events-none opacity-40")} aria-hidden>
-          <ChevronRight />
+        <span className={cn(control, "pointer-events-none opacity-35")} aria-hidden>
+          <ChevronRight className="size-5" />
         </span>
       ) : (
-        <Link href={href(addDays(date, 1))} className={iconButton} aria-label="Next day">
-          <ChevronRight />
+        <Link href={href(addDays(date, 1))} className={control} aria-label="Next day">
+          <ChevronRight className="size-5" />
         </Link>
       )}
 
       {!isToday && (
-        <Link href="/" className={cn(buttonVariants({ variant: "secondary" }), "h-11 px-3")}>
+        <Link
+          href="/"
+          className="flex h-11 items-center rounded-xl bg-brand-gradient px-4 text-sm font-semibold text-white shadow-[0_6px_20px_-10px_var(--primary)]"
+        >
           Today
         </Link>
       )}

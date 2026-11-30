@@ -10,5 +10,6 @@ export async function requireUser() {
   const { data } = await supabase.auth.getClaims()
   const userId = data?.claims?.sub
   if (!userId) redirect("/login")
-  return { supabase, userId }
+  const email = typeof data.claims.email === "string" ? data.claims.email : null
+  return { supabase, userId, email }
 }

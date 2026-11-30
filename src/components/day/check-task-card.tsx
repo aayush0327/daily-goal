@@ -1,7 +1,7 @@
 "use client"
 
 import { useTransition } from "react"
-import { Check } from "lucide-react"
+import { Check, Circle } from "lucide-react"
 import { toast } from "sonner"
 import { setDone } from "@/app/(app)/actions"
 import { TASK_LABELS } from "@/lib/tracker/schedule"
@@ -23,31 +23,51 @@ export function CheckTaskCard({ task, date }: { task: TaskProgress; date: string
   }
 
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      disabled={pending}
-      aria-pressed={task.done}
+    <div
       className={cn(
-        "flex items-center gap-3 rounded-xl bg-card p-4 text-left ring-1 ring-border transition-colors hover:bg-accent active:scale-[0.99] disabled:opacity-70",
-        task.done && "bg-success/5 ring-success/40 hover:bg-success/10"
+        "surface surface-hover flex h-full flex-col gap-5 p-5",
+        task.done && "border-success/30 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--success)_7%,var(--card)),var(--card))]"
       )}
     >
-      <div className={cn("flex size-11 shrink-0 items-center justify-center rounded-lg", meta.tint)}>
-        <Icon className="size-5" />
+      <div className="flex items-start gap-3">
+        <div className={cn("flex size-12 shrink-0 items-center justify-center rounded-2xl", meta.tint)}>
+          <Icon className="size-6" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-base font-semibold tracking-tight">{TASK_LABELS[type]}</div>
+          <div className="text-sm text-muted-foreground">{meta.hint}</div>
+        </div>
+        <span
+          className={cn(
+            "rounded-full px-2.5 py-1 text-xs font-semibold",
+            task.done ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
+          )}
+        >
+          {task.done ? "Completed" : "Pending"}
+        </span>
       </div>
-      <div className="flex-1">
-        <div className="font-semibold">{TASK_LABELS[type]}</div>
-        <div className="text-sm text-muted-foreground">{task.done ? "Done" : "Tap to mark done"}</div>
-      </div>
-      <div
+
+      <button
+        type="button"
+        onClick={toggle}
+        disabled={pending}
+        aria-pressed={task.done}
         className={cn(
-          "flex size-8 items-center justify-center rounded-lg ring-1 ring-border",
-          task.done && "bg-success text-background ring-success"
+          "mt-auto flex h-14 items-center justify-center gap-3 rounded-2xl border text-base font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-60",
+          task.done
+            ? "border-success/40 bg-success/12 text-success glow-success"
+            : "border-dashed border-border bg-surface/60 text-muted-foreground hover:border-primary/50 hover:text-foreground"
         )}
       >
-        {task.done && <Check className="size-4" strokeWidth={3} />}
-      </div>
-    </button>
+        {task.done ? (
+          <span key="done" className="animate-pop flex size-7 items-center justify-center rounded-full bg-success text-background">
+            <Check className="size-4" strokeWidth={3.5} />
+          </span>
+        ) : (
+          <Circle className="size-6" />
+        )}
+        {task.done ? "Done for today" : "Mark as complete"}
+      </button>
+    </div>
   )
 }

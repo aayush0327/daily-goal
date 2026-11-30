@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Track gym, water, walks and protein every day",
     start_url: "/",
     display: "standalone",
-    background_color: "#12121f",
-    theme_color: "#12121f",
+    background_color: "#080a12",
+    theme_color: "#080a12",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/apple-icon", sizes: "180x180", type: "image/png" },

@@ -4,14 +4,15 @@ import { CalendarCheck, Flame, Percent, Trophy } from "lucide-react"
 import { WeekCard, type WeekDay } from "@/components/day/week-card"
 import { HistoryCalendar } from "@/components/history/history-calendar"
 import { StatTiles } from "@/components/history/stat-tiles"
+import { PageSkeleton } from "@/components/page-skeleton"
 import { getEntriesRange, getGoalsRange } from "@/lib/data/tracker"
-import { addDays, formatShortDay, todayIST } from "@/lib/tracker/dates"
+import { addDays, formatMonth, formatShortDay, todayIST } from "@/lib/tracker/dates"
 import { summarizeDay } from "@/lib/tracker/progress"
 import { streaks } from "@/lib/tracker/streaks"
 
 export default function HistoryPage({ searchParams }: PageProps<"/history">) {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-card" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <HistoryContent searchParams={searchParams} />
     </Suspense>
   )
@@ -59,25 +60,33 @@ async function HistoryContent({ searchParams }: Pick<PageProps<"/history">, "sea
   const avg7 = Math.round(last7.reduce((s, d) => s + d.percent, 0) / 7)
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
+      <header>
+        <p className="text-sm font-medium text-muted-foreground">Analytics</p>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">History</h1>
+      </header>
       <StatTiles
         stats={[
-          { label: "Current streak", value: `${current} ${current === 1 ? "day" : "days"}`, icon: Flame, tint: "bg-protein/15 text-protein" },
-          { label: "Best streak", value: `${best} ${best === 1 ? "day" : "days"}`, icon: Trophy, tint: "bg-warning/15 text-warning" },
-          { label: "7-day average", value: `${avg7}%`, icon: Percent, tint: "bg-primary/15 text-primary" },
-          { label: "100% days this month", value: String(perfectThisMonth), icon: CalendarCheck, tint: "bg-success/15 text-success" },
+          { label: "Current streak", value: String(current), unit: current === 1 ? "day" : "days", hint: "Consecutive 100% days", icon: Flame, tint: "bg-protein/12 text-protein" },
+          { label: "Best streak", value: String(best), unit: best === 1 ? "day" : "days", hint: "Your longest run", icon: Trophy, tint: "bg-warning/12 text-warning" },
+          { label: "7-day average", value: String(avg7), unit: "%", hint: "Completion, last 7 days", icon: Percent, tint: "bg-primary/12 text-primary" },
+          { label: "100% days", value: String(perfectThisMonth), hint: `In ${formatMonth(month)}`, icon: CalendarCheck, tint: "bg-success/12 text-success" },
         ]}
       />
-      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-        <HistoryCalendar
-          month={month}
-          today={today}
-          percentByDate={percentByDate}
-          prevMonth={shiftMonth(month, -1)}
-          nextMonth={month < currentMonth ? shiftMonth(month, 1) : null}
-        />
-        <WeekCard days={last7} selected={today} title="Last 7 days" />
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <HistoryCalendar
+            month={month}
+            today={today}
+            percentByDate={percentByDate}
+            prevMonth={shiftMonth(month, -1)}
+            nextMonth={month < currentMonth ? shiftMonth(month, 1) : null}
+          />
+        </div>
+        <div className="lg:col-span-5">
+          <WeekCard days={last7} title="Last 7 days" highlightBest />
+        </div>
       </div>
-    </div>
+    </>
   )
 }
