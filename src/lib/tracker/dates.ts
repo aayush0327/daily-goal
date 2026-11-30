@@ -52,3 +52,17 @@ export function formatMonth(month: string): string {
   const [y, m] = month.split("-").map(Number)
   return `${MONTHS[m - 1]} ${y}`
 }
+
+const istHour = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kolkata",
+  hour: "numeric",
+  hourCycle: "h23",
+})
+
+export function greetingIST(now: Date = new Date()): string {
+  const hour = Number(istHour.format(now))
+  if (hour >= 5 && hour < 12) return "Good morning"
+  if (hour >= 12 && hour < 17) return "Good afternoon"
+  if (hour >= 17 && hour < 22) return "Good evening"
+  return "Good night"
+}

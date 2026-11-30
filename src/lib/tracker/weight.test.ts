@@ -57,3 +57,11 @@ describe("weightStats", () => {
     expect(weightStats([])).toBeNull()
   })
 })
+
+describe("latestChange", () => {
+  it("compares the newest entry with the one before it", async () => {
+    const { latestChange } = await import("./weight")
+    expect(latestChange([w("2026-11-01", 80), w("2026-11-03", 79.4)])).toBe(-0.6)
+    expect(latestChange([w("2026-11-01", 80)])).toBeNull()
+  })
+})

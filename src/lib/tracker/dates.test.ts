@@ -28,3 +28,13 @@ describe("dates", () => {
     expect(formatLong("2026-11-26")).toBe("Thu, 26 Nov")
   })
 })
+
+describe("greeting", () => {
+  it("greets by India time of day", async () => {
+    const { greetingIST } = await import("./dates")
+    expect(greetingIST(new Date("2026-11-30T02:00:00Z"))).toBe("Good morning") // 07:30 IST
+    expect(greetingIST(new Date("2026-11-30T08:00:00Z"))).toBe("Good afternoon") // 13:30 IST
+    expect(greetingIST(new Date("2026-11-30T13:00:00Z"))).toBe("Good evening") // 18:30 IST
+    expect(greetingIST(new Date("2026-11-30T20:00:00Z"))).toBe("Good night") // 01:30 IST
+  })
+})

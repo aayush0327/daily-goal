@@ -57,3 +57,10 @@ export function weightStats(points: WeightPoint[]) {
     max: Math.max(...values),
   }
 }
+
+// Change from the previous recorded weight to the latest one
+export function latestChange(entries: WeightEntry[]): number | null {
+  const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date))
+  if (sorted.length < 2) return null
+  return round2(sorted[sorted.length - 1].kg - sorted[sorted.length - 2].kg)
+}
