@@ -1,11 +1,12 @@
 import { Suspense } from "react"
 import { Trophy } from "lucide-react"
-import { BadgeCard, CATEGORY_META } from "@/components/awards/badge-card"
+import { AwardsTabs } from "@/components/awards/awards-tabs"
+import { BadgeCard } from "@/components/awards/badge-card"
 import { PageSkeleton } from "@/components/page-skeleton"
 import { getMeasurements } from "@/lib/data/measurements"
 import { getEntriesRange, getGoalsRange } from "@/lib/data/tracker"
 import { getWeights } from "@/lib/data/weight"
-import { computeAchievements, type BadgeCategory } from "@/lib/tracker/achievements"
+import { computeAchievements } from "@/lib/tracker/achievements"
 import { todayIST } from "@/lib/tracker/dates"
 
 export default function AwardsPage() {
@@ -40,8 +41,6 @@ async function AwardsContent() {
     .filter((b) => !b.achieved && b.progress > 0)
     .sort((a, b) => b.progress - a.progress)
     .slice(0, 3)
-
-  const categories = Object.keys(CATEGORY_META) as BadgeCategory[]
 
   return (
     <>
@@ -86,27 +85,7 @@ async function AwardsContent() {
         </section>
       )}
 
-      {categories.map((category) => {
-        const group = badges.filter((b) => b.category === category)
-        const meta = CATEGORY_META[category]
-        const Icon = meta.icon
-        return (
-          <section key={category} className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <Icon className="size-4.5 text-muted-foreground" />
-              <h2 className="text-lg font-semibold tracking-tight">{meta.label}</h2>
-              <span className="text-xs text-faint tabular-nums">
-                {group.filter((b) => b.achieved).length} / {group.length}
-              </span>
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {group.map((b) => (
-                <BadgeCard key={b.id} badge={b} />
-              ))}
-            </div>
-          </section>
-        )
-      })}
+      <AwardsTabs badges={badges} />
     </>
   )
 }

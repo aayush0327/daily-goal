@@ -11,13 +11,12 @@ import { Label } from "@/components/ui/label"
 export function WeightForm({ today, existing }: { today: string; existing: Record<string, number> }) {
   const [result, action, pending] = useActionState(saveWeight, null)
   const [date, setDate] = useState(today)
-  const [kg, setKg] = useState("")
+  const [kg, setKg] = useState(existing[today] !== undefined ? String(existing[today]) : "")
   const current = existing[date]
 
   useEffect(() => {
     if (result?.ok) {
       toast.success("Weight saved")
-      setKg("")
     }
   }, [result])
 
@@ -35,7 +34,7 @@ export function WeightForm({ today, existing }: { today: string; existing: Recor
 
       <form action={action} className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor="weight-date" className="text-xs text-muted-foreground">Date</Label>
             <Input
               id="weight-date"
@@ -43,12 +42,16 @@ export function WeightForm({ today, existing }: { today: string; existing: Recor
               type="date"
               value={date}
               max={today}
-              onChange={(e) => setDate(e.target.value)}
-              className="h-12 rounded-xl bg-surface text-base [color-scheme:dark]"
+              onChange={(e) => {
+                setDate(e.target.value)
+                const saved = existing[e.target.value]
+                setKg(saved !== undefined ? String(saved) : "")
+              }}
+              className="h-12 w-full min-w-0 rounded-xl bg-surface text-base [color-scheme:dark]"
               required
             />
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor="weight-kg" className="text-xs text-muted-foreground">Weight (kg)</Label>
             <Input
               id="weight-kg"
@@ -58,10 +61,10 @@ export function WeightForm({ today, existing }: { today: string; existing: Recor
               min={20}
               max={400}
               step={0.1}
-              placeholder={current ? String(current) : "e.g. 72.5"}
+              placeholder="e.g. 72.5"
               value={kg}
               onChange={(e) => setKg(e.target.value)}
-              className="h-12 rounded-xl bg-surface text-lg font-semibold tabular-nums"
+              className="h-12 w-full min-w-0 rounded-xl bg-surface text-lg font-semibold tabular-nums"
               aria-invalid={result?.ok === false || undefined}
               required
             />
@@ -71,8 +74,8 @@ export function WeightForm({ today, existing }: { today: string; existing: Recor
           <p className="flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/8 px-3 py-2 text-sm text-muted-foreground">
             <Info className="size-4 shrink-0 text-primary" />
             <span>
-              <span className="font-semibold text-foreground">{current} kg</span> already logged for this date. Saving
-              replaces it.
+              Already logged <span className="font-semibold text-foreground">{current} kg</span> for this date. Edit it
+              and save to update.
             </span>
           </p>
         )}

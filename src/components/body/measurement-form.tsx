@@ -59,13 +59,13 @@ export function MeasurementForm({ today, byDate }: { today: string; byDate: Reco
             value={date}
             max={today}
             onChange={(e) => changeDate(e.target.value)}
-            className="h-12 rounded-xl bg-surface text-base [color-scheme:dark]"
+            className="h-12 w-full min-w-0 rounded-xl bg-surface text-base [color-scheme:dark]"
             required
           />
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
           {MEASUREMENT_KEYS.map((key) => (
-            <div key={key} className="flex flex-col gap-1.5">
+            <div key={key} className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor={`m-${key}`} className="text-xs text-muted-foreground">
                 {MEASUREMENT_LABELS[key]}
               </Label>
