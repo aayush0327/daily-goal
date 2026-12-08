@@ -90,6 +90,18 @@ describe("computeAchievements", () => {
     expect(find(badges, "discipline-4").value).toBe(3)
   })
 
+  it("tracks inches taken off the waist", () => {
+    const blank = { chest: null, belly: null, hips: null, arms: null, thighs: null, neck: null }
+    const measurements = [
+      { date: "2026-09-01", waist: 44, ...blank },
+      { date: "2026-10-01", waist: 41.5, ...blank },
+    ]
+    const badges = computeAchievements(input({ measurements }))
+    expect(find(badges, "waist-2")).toMatchObject({ achieved: true, value: 2.5, unit: "in" })
+    expect(find(badges, "waist-4").achieved).toBe(false)
+    expect(find(badges, "measured-1").achieved).toBe(true)
+  })
+
   it("gives zero progress with no data and orders badges by category", () => {
     const badges = computeAchievements(input({}))
     expect(badges.every((b) => !b.achieved && b.progress === 0)).toBe(true)

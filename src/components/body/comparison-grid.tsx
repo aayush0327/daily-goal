@@ -1,5 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react"
-import type { ComparisonRow } from "@/lib/tracker/measurements"
+import { MEASUREMENT_UNIT, type ComparisonRow } from "@/lib/tracker/measurements"
 import { cn } from "@/lib/utils"
 
 function Delta({ value, label }: { value: number | null; label: string }) {
@@ -16,7 +16,7 @@ function Delta({ value, label }: { value: number | null; label: string }) {
     >
       <Icon className="size-3.5" />
       {value > 0 ? "+" : ""}
-      {value.toFixed(1)} cm <span className="font-normal text-faint">{label}</span>
+      {value.toFixed(1)} {MEASUREMENT_UNIT} <span className="font-normal text-faint">{label}</span>
     </span>
   )
 }
@@ -41,7 +41,7 @@ export function ComparisonGrid({ rows }: { rows: ComparisonRow[] }) {
               <p className="text-xs font-semibold text-muted-foreground">{row.label}</p>
               <p className="text-2xl font-bold tracking-tight tabular-nums">
                 {row.current === null ? "–" : row.current.toFixed(1)}
-                {row.current !== null && <span className="ml-1 text-sm font-medium text-muted-foreground">cm</span>}
+                {row.current !== null && <span className="ml-1 text-sm font-medium text-muted-foreground">{MEASUREMENT_UNIT}</span>}
               </p>
               <Delta value={row.sincePrevious} label="vs last month" />
               <Delta value={row.sinceStart} label="since start" />

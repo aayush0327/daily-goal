@@ -10,6 +10,9 @@ import { Label } from "@/components/ui/label"
 import {
   MEASUREMENT_KEYS,
   MEASUREMENT_LABELS,
+  MEASUREMENT_MAX,
+  MEASUREMENT_MIN,
+  MEASUREMENT_UNIT,
   type Measurement,
   type MeasurementKey,
 } from "@/lib/tracker/measurements"
@@ -45,7 +48,7 @@ export function MeasurementForm({ today, byDate }: { today: string; byDate: Reco
         </div>
         <div>
           <p className="text-base font-semibold tracking-tight">Log measurements</p>
-          <p className="text-sm text-muted-foreground">In cm. Leave a field empty to skip it.</p>
+          <p className="text-sm text-muted-foreground">In inches. Leave a field empty to skip it.</p>
         </div>
       </div>
 
@@ -75,14 +78,14 @@ export function MeasurementForm({ today, byDate }: { today: string; byDate: Reco
                   name={key}
                   type="number"
                   inputMode="decimal"
-                  min={10}
-                  max={300}
+                  min={MEASUREMENT_MIN}
+                  max={MEASUREMENT_MAX}
                   step={0.1}
                   value={values[key]}
                   onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.value }))}
                   className="h-12 rounded-xl bg-surface pr-10 text-base font-semibold tabular-nums"
                 />
-                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-faint">cm</span>
+                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-faint">{MEASUREMENT_UNIT}</span>
               </div>
             </div>
           ))}

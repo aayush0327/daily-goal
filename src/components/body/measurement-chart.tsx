@@ -19,7 +19,7 @@ import {
 import { cn } from "@/lib/utils"
 
 const chartConfig = {
-  value: { label: "cm", color: "var(--water)" },
+  value: { label: "inches", color: "var(--water)" },
 } satisfies ChartConfig
 
 export function MeasurementChart({ entries }: { entries: Measurement[] }) {

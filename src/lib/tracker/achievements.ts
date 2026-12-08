@@ -48,7 +48,7 @@ type Stats = Record<
   | "kgLost"
   | "weighIns"
   | "measurementLogs"
-  | "waistLostCm"
+  | "waistLostIn"
   | "disciplinedWeeks",
   number
 >
@@ -147,10 +147,10 @@ const LADDERS: Ladder[] = [
   {
     key: "waist",
     category: "body",
-    stat: "waistLostCm",
-    unit: "cm",
-    describe: (n) => `Take ${n} cm off your waist`,
-    tiers: [[5, "Waist Down 5"], [10, "Waist Down 10"], [20, "Waist Down 20"]],
+    stat: "waistLostIn",
+    unit: "in",
+    describe: (n) => `Take ${n} inches off your waist`,
+    tiers: [[2, "Waist Down 2 in"], [4, "Waist Down 4 in"], [8, "Waist Down 8 in"]],
   },
   {
     key: "discipline",
@@ -197,7 +197,7 @@ function computeStats({ entries, goalsFor, weights, measurements, today }: Achie
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((m) => m.waist)
     .filter((v): v is number => v !== null)
-  const waistLostCm = waists.length ? Math.max(0, round1(waists[0] - Math.min(...waists))) : 0
+  const waistLostIn = waists.length ? Math.max(0, round1(waists[0] - Math.min(...waists))) : 0
 
   return {
     bestStreak: streaks(percentByDate, today).best,
@@ -210,7 +210,7 @@ function computeStats({ entries, goalsFor, weights, measurements, today }: Achie
     kgLost,
     weighIns: weights.length,
     measurementLogs: measurements.length,
-    waistLostCm,
+    waistLostIn,
     disciplinedWeeks: disciplinedWeeks(entries, today),
   }
 }

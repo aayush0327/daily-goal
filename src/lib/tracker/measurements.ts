@@ -11,7 +11,12 @@ export const MEASUREMENT_LABELS: Record<MeasurementKey, string> = {
   neck: "Neck",
 }
 
-// All values in cm; a measurement not taken that day is null
+// Body measurements are stored and shown in inches
+export const MEASUREMENT_UNIT = "in"
+export const MEASUREMENT_MIN = 4
+export const MEASUREMENT_MAX = 120
+
+// All values in inches; a measurement not taken that day is null
 export type Measurement = { date: string } & Record<MeasurementKey, number | null>
 
 export type ComparisonRow = {

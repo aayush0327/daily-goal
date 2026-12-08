@@ -3,7 +3,12 @@
 import { refresh } from "next/cache"
 import { requireUser } from "@/lib/data/auth"
 import { isValidDate, todayIST } from "@/lib/tracker/dates"
-import { MEASUREMENT_KEYS, MEASUREMENT_LABELS } from "@/lib/tracker/measurements"
+import {
+  MEASUREMENT_KEYS,
+  MEASUREMENT_LABELS,
+  MEASUREMENT_MAX,
+  MEASUREMENT_MIN,
+} from "@/lib/tracker/measurements"
 import type { ActionResult } from "../actions"
 
 export async function saveMeasurements(
@@ -21,11 +26,14 @@ export async function saveMeasurements(
       values[key] = null
       continue
     }
-    const cm = Math.round(Number(raw) * 10) / 10
-    if (!Number.isFinite(cm) || cm < 10 || cm > 300) {
-      return { ok: false, error: `${MEASUREMENT_LABELS[key]} must be between 10 and 300 cm` }
+    const inches = Math.round(Number(raw) * 10) / 10
+    if (!Number.isFinite(inches) || inches < MEASUREMENT_MIN || inches > MEASUREMENT_MAX) {
+      return {
+        ok: false,
+        error: `${MEASUREMENT_LABELS[key]} must be between ${MEASUREMENT_MIN} and ${MEASUREMENT_MAX} inches`,
+      }
     }
-    values[key] = cm
+    values[key] = inches
   }
   if (Object.values(values).every((v) => v === null)) {
     return { ok: false, error: "Enter at least one measurement" }
