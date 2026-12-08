@@ -74,7 +74,10 @@ export function AmountTaskCard({ task, date }: { task: TaskProgress; date: strin
       </div>
 
       <div className="mt-auto flex flex-col gap-2">
-        <div className="grid grid-cols-3 gap-2">
+        <div
+          className="grid gap-2"
+          style={{ gridTemplateColumns: `repeat(${meta.quickAdd!.length}, minmax(0, 1fr))` }}
+        >
           {meta.quickAdd!.map((n) => (
             <Button
               key={n}

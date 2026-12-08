@@ -23,7 +23,7 @@ export const TASK_META: Record<TaskType, TaskMeta> = {
   water: {
     icon: GlassWater,
     unit: "ml",
-    quickAdd: [250, 500, 1000],
+    quickAdd: [500, 750, 1000],
     tint: "bg-water/12 text-water ring-1 ring-water/25",
     bar: "bg-[linear-gradient(90deg,color-mix(in_oklab,var(--water)_70%,var(--primary)),var(--water))]",
     text: "text-water",
@@ -39,7 +39,7 @@ export const TASK_META: Record<TaskType, TaskMeta> = {
   protein: {
     icon: Drumstick,
     unit: "g",
-    quickAdd: [10, 20, 30],
+    quickAdd: [10, 25],
     tint: "bg-protein/12 text-protein ring-1 ring-protein/25",
     bar: "bg-[linear-gradient(90deg,var(--warning),var(--protein))]",
     text: "text-protein",
